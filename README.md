@@ -1,0 +1,95 @@
+# sd-agent-backtest
+
+Can an LLM act as the calibrator of a system-dynamics model? And if it can, does that make the
+model better at predicting what actually happened next? This is a one-day pilot of that question
+on World3, the model behind *The Limits to Growth*. I calibrated it on 1971–2000 and scored it
+on 2001–2023, which it never saw.
+
+I built it before applying to Prof Gavin Conibeer's UNSW Taste of Research project *"An AI systems
+dynamics approach to modelling complex systems related to sustainability"*. The project proposes
+to validate an AI-assisted system-dynamics model by checking whether it predicts past outcomes,
+and that is the test I run here, at a very small scale.
+
+## Setup
+
+- **Model.** pyworld3 (a Python implementation of World3), dt = 0.5 years, run from 1900 (`scripts/w3.py`).
+- **Observed series**, each indexed to 1970 = 1, compared with a World3 variable that is also
+  indexed to 1970:
+  - world population (OWID) vs World3 `pop`;
+  - world GDP in constant 2015 US$ (World Bank NY.GDP.MKTP.KD) vs `io` (industrial output),
+    as a proxy;
+  - excess atmospheric CO2 (NOAA Mauna Loa annual mean minus 280 ppm) vs `ppol` (persistent
+    pollution), as a proxy.
+- **Windows.** Calibration 1971–2000, validation 2001–2010, test 2011–2023. No calibrator ever
+  sees the validation or test error.
+- **Error.** Mean absolute percentage error (MAPE) per series, averaged over the three series.
+- **Nine tunable constants** with ranges (life expectancy, family size, fertility, capital-output
+  ratio, capital lifetime, consumption share, pollution generation, pollution delay, resource
+  usage). The "1" and "2" policy variants are tied, so one value covers the whole run.
+- **Calibrators** (`scripts/calibrate.py`):
+  - **(a) standard run**: default World3 constants;
+  - **(b) Optuna**: TPE sampler, seed 0, 45 and 300 evaluations, starting from the defaults;
+  - **(c) LLM agent**: Claude Haiku sees the parameter meanings, ranges and the best 12 sets so
+    far with their calibration error. Each round it names the feedback loops it wants to change
+    and proposes 3 new sets. 15 rounds = 45 evaluations, about USD 0.12 in total;
+  - **(d) no World3**: a random walk with drift on log values, fitted 1960–2000.
+
+## Results
+
+Test-window MAPE, 2011–2023 (`results/mape_table.csv`):
+
+| method | evaluations | population | GDP | excess CO2 | mean |
+|---|---|---|---|---|---|
+| World3 standard run | 0 | 9.6% | 29.1% | 155.7% | **64.8%** |
+| World3 + Optuna | 45 | 6.8% | 14.1% | 63.2% | **28.0%** |
+| World3 + Optuna | 300 | 9.8% | 13.6% | 53.8% | **25.8%** |
+| World3 + LLM-agent calibrator | 45 | 10.3% | 23.6% | 42.7% | **25.5%** |
+| Log random walk with drift (no World3) | – | 9.8% | 14.2% | 3.7% | **9.2%** |
+
+Calibration-window (1971–2000) mean MAPE: standard 13.5%, Optuna-45 6.7%, Optuna-300 6.2%,
+agent 7.6%.
+
+![backtest curves](results/backtest.png)
+
+What I take from this:
+
+1. **Calibration fixed most of the standard run's error.** World3's default run overshoots the
+   pollution proxy badly and has industrial output turning down after about 2015. Any calibration
+   cut the test error by more than half.
+2. **The LLM agent matched Optuna-300 on held-out error with 45 evaluations.** It did not get
+   there by fitting the calibration window better (its calibration error was the worst of the
+   three). It took a different route: it fitted the CO2 proxy much better and population and GDP
+   worse. Its reasoning log (`results/agent.json`) shows it mostly adjusted the pollution loop
+   (generation factor 0.76, transmission delay 19.5 years) and the capital loop, and left the
+   resource loop near default. One run with no repeats, so this may be luck as much as skill.
+3. **A trend line beat every World3 variant**, mainly because none of them tracks the CO2 proxy:
+   9.2% test MAPE against about 25%. For "predict past outcomes" validation this is the baseline
+   any model needs to beat, and in this setup World3 does not.
+4. **Proxies are the weakest link.** World3's persistent-pollution stock is not atmospheric CO2,
+   and industrial output is not GDP. Some of what looks like calibration failure is the mapping.
+
+## Limitations
+
+- One run per calibrator, one seed, 3 indexed series. No uncertainty intervals.
+- Proxy series, as above. A serious version would compare against variables World3 actually
+  models, as in the published World3 data comparisons.
+- Nine constants out of many. The agent and Optuna could only move what I exposed.
+- The agent's cost is the API-equivalent cost reported by the Claude Code CLI.
+
+## Reproduce
+
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pyworld3 optuna statsmodels pandas matplotlib
+cd scripts
+../.venv/bin/python calibrate.py arima
+../.venv/bin/python calibrate.py optuna 45 && ../.venv/bin/python calibrate.py optuna 300
+../.venv/bin/python calibrate.py agent 15     # needs the Claude Code CLI
+../.venv/bin/python report.py
+```
+
+`data/owid_world.csv` holds the observed series used here (OWID population, World Bank GDP,
+NOAA Mauna Loa CO2).
+
+## Licence
+
+MIT for the code. pyworld3, OWID, World Bank and NOAA data are under their own licences.

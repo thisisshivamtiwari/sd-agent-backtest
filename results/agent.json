@@ -1,0 +1,807 @@
+{
+ "method": "agent_haiku",
+ "evaluations": 45,
+ "calls": 15,
+ "cost_usd": 0.1195,
+ "params": {
+  "len": 29.95,
+  "dcfsn": 3.84,
+  "mtfn": 12.0,
+  "icor1": 3.15,
+  "alic1": 14.4,
+  "fioac1": 0.448,
+  "ppgf1": 0.76,
+  "pptd1": 19.5,
+  "nruf1": 0.995
+ },
+ "scores": {
+  "train": {
+   "population": 6.97369553179272,
+   "gdp": 8.84885449794279,
+   "co2_excess_ppm": 6.949028773232022,
+   "mean": 7.590526267655844
+  },
+  "val": {
+   "population": 10.315875570646286,
+   "gdp": 18.029053914295538,
+   "co2_excess_ppm": 24.00193068398528,
+   "mean": 17.448953389642366
+  },
+  "test": {
+   "population": 10.281873753970164,
+   "gdp": 23.573354806564545,
+   "co2_excess_ppm": 42.682225762938245,
+   "mean": 25.512484774490986
+  }
+ },
+ "log": [
+  {
+   "round": 1,
+   "reasoning": "The baseline (default) parameters show 13.53% MAPE. World3's demographic transition is slow; increasing life expectancy (len) and reducing desired family size (dcfsn) will accelerate population decline post-1970 fertility collapse, better matching observed data. Industrial capital dynamics likely overshoot; reducing icor1 and alic1 speeds capital turnover and constrains growth. Pollution calibration is weak; increasing ppgf1 and reducing pptd1 creates sharper CO2 response to industrial output.",
+   "best_so_far": 13.526952856082012
+  },
+  {
+   "round": 2,
+   "reasoning": "The baseline (13.53 MAPE) fits well with default parameters. The sharp error increase in subsequent runs suggests the model is sensitive to simultaneous perturbations. We focus on three targeted adjustments: (1) increasing pollution generation slightly while reducing transmission delay to better match CO2 rise trajectory; (2) decreasing life expectancy modestly and tightening fertility to slow population growth relative to observed data; (3) reducing capital-output ratio and industrial capital lifespan to dampen economic growth, bringing industrial output closer to GDP growth rates observed 1971-2000.",
+   "best_so_far": 10.172883280526888
+  },
+  {
+   "round": 3,
+   "reasoning": "The best performer (MAPE 10.17) suggests the model is overshooting pollution relative to CO2 rise and underestimating capital efficiency. We focus on three adjustments: (1) reduce ppgf1 and increase pptd1 to slow pollution accumulation and better match the modest CO2 rise 1971\u20132000; (2) increase fioac1 slightly to boost consumption-driven growth, improving GDP fit without destabilizing; (3) fine-tune len and dcfsn together to moderate population growth, as the demographic transition was steeper than World3 defaults assume.",
+   "best_so_far": 7.810984512540149
+  },
+  {
+   "round": 4,
+   "reasoning": "The best performer (7.81% MAPE) shows len=29.0 and ppgf1=0.88 are beneficial\u2014higher life expectancy reduces population pressure and lower pollution generation improves CO2 proxy fit. The capital-output ratio (icor1\u22483.08) and consumption fraction (fioac1\u22480.45) are well-tuned. We explore: (1) slightly higher len to further dampen fertility feedback while keeping pollution tight; (2) lower pptd1 to accelerate pollution decay, improving Mauna Loa fit; (3) finer tuning of dcfsn and nruf1 to balance GDP growth against resource constraints.",
+   "best_so_far": 7.759475065915882
+  },
+  {
+   "round": 5,
+   "reasoning": "The best performer (7.76% MAPE) uses len=29.5, suggesting higher life expectancy improves demographic fit. The ppgf1=0.86 and pptd1=21.5 indicate pollution dynamics are well-calibrated but slightly conservative; we can push pollution generation slightly higher and delay slightly longer to better capture CO2 accumulation. The fioac1=0.46 is at the high end, implying more consumption relative to investment\u2014pushing this modestly lower while increasing icor1 may better match GDP growth's capital intensity phase during 1971\u20132000.",
+   "best_so_far": 7.753852255577431
+  },
+  {
+   "round": 6,
+   "reasoning": "The best performer (MAPE 7.75) clusters around len\u224829.3, dcfsn\u22483.83, ppgf1\u22480.85, pptd1\u224821.8. The model appears to overestimate pollution stock relative to observed CO2 rise and underestimate capital productivity. We exploit three feedback loops: (1) reduce ppgf1 further to dampen pollution generation, (2) lower pptd1 slightly to accelerate pollution decay and better match Mauna Loa's post-1980 stabilization, (3) modestly increase len to slow fertility decline and better capture population momentum through 1980s, which should improve GDP proxy tracking.",
+   "best_so_far": 7.69586282730075
+  },
+  {
+   "round": 7,
+   "reasoning": "The best performer (MAPE 7.7) clusters around len\u224829.7, dcfsn\u22483.82, ppgf1\u22480.83, pptd1\u224820.8, suggesting the model is slightly overshooting population growth and pollution transmission. We adjust fertility (dcfsn down slightly) and pollution dynamics (ppgf1 down, pptd1 tighter) to slow demographic momentum; we also reduce icor1 marginally to match GDP growth more closely, and tune alic1 and fioac1 to refine capital stock realism.",
+   "best_so_far": 7.655833459898505
+  },
+  {
+   "round": 8,
+   "reasoning": "The best performer (MAPE 7.66) has len=30.1 (upper range), suggesting population dynamics are well-calibrated but fertility may be slightly high. The ppgf1=0.8 (lower end) indicates pollution generation is constrained; incrementally raising this while fine-tuning the pollution transmission delay (pptd1) should better match CO2 trajectory. Industrial capital ratios (icor1, alic1, fioac1) are tightly clustered around 3.1\u20133.15, 14.3\u201314.5, and 0.45\u20130.46, suggesting this feedback loop is near-optimal; small perturbations around the best point may reveal refinement in GDP matching without destabilizing population.",
+   "best_so_far": 7.624238730989284
+  },
+  {
+   "round": 9,
+   "reasoning": "The best model (MAPE 7.62) clusters around len\u224830, dcfsn\u22483.83, ppgf1\u22480.79-0.80, pptd1\u224819-20. The population feedback loop is well-tuned but gdp/capital dynamics show room for optimization: icor1 near 3.12 and fioac1 at 0.45 suggest slight capital investment underallocation. Pollution absorption (pptd1) is tightly constrained near 19-20yr, implying CO2 lags are well-matched. We explore: (1) tighter capital efficiency (lower icor1) with slightly higher fioac1 to boost industrial output tracking; (2) marginally reduced life expectancy (len=29.5) to test population sensitivity; (3) pollution generation pushed lower (ppgf1=0.77) with extended transmission delay (pptd1=18) to test CO2 proxy fit.",
+   "best_so_far": 7.624238730989284
+  },
+  {
+   "round": 10,
+   "reasoning": "The best performer (7.62% MAPE) clusters around len\u224830, dcfsn\u22483.83, ppgf1\u22480.79, pptd1\u224819.2, suggesting the model slightly overestimates fertility decline and pollution persistence. We explore three directions: (1) reduce life expectancy slightly to dampen population growth in the later calibration years where actual growth slowed; (2) increase pollution generation and reduce transmission delay to better match the accelerating CO\u2082 rise in the 1980s\u201390s; (3) tighten industrial capital efficiency (lower icor1) and consumption fraction to improve GDP tracking while moderating pollution feedback.",
+   "best_so_far": 7.624238730989284
+  },
+  {
+   "round": 11,
+   "reasoning": "The best performer (7.62% MAPE) clusters around len\u224830, dcfsn\u22483.83, ppgf1\u22480.79, pptd1\u224819.2. The pollution transmission delay (pptd1) shows sensitivity\u2014values below 19 worsen fit. We explore tighter clustering around the optimum with micro-adjustments to capital dynamics (icor1, alic1) and fertility feedback (dcfsn, mtfn) to improve population tracking, while fine-tuning pollution absorption (pptd1) to better match CO2 rise trajectory.",
+   "best_so_far": 7.617525114470136
+  },
+  {
+   "round": 12,
+   "reasoning": "The best configurations cluster around len\u224830, dcfsn\u22483.83, ppgf1\u22480.79, pptd1\u224819. Population dynamics are well-tuned; focus on tightening pollution feedback (lower ppgf1 and pptd1 to reduce CO2 overshoot) and industrial capital efficiency (slightly lower icor1 to moderate GDP growth). The capital-output ratio and pollution transmission delay appear to be the binding constraints in the error landscape.",
+   "best_so_far": 7.617525114470136
+  },
+  {
+   "round": 13,
+   "reasoning": "The best model (MAPE 7.62) clusters around len\u224830, dcfsn\u22483.84, ppgf1\u22480.78-0.79, pptd1\u224819. We're likely underfitting pollution absorption dynamics and capital efficiency. The tight convergence suggests we need micro-perturbations in the pollution feedback (ppgf1, pptd1) and capital-output coupling (icor1, fioac1) to break the plateau. Increasing pptd1 slightly should dampen 1980s-90s CO2 overshoots by delaying pollution realization; reducing ppgf1 fractionally tightens the generation side; adjusting icor1 upward tests whether industrial efficiency (capital per unit output) was slightly worse in calibration period.",
+   "best_so_far": 7.590526267655844
+  },
+  {
+   "round": 14,
+   "reasoning": "The best model (7.59% MAPE) shows life expectancy slightly above default (29.95 vs 28) and pollution generation suppressed (ppgf1=0.76). The clustering around len\u224830, dcfsn\u22483.83-3.84, ppgf1\u22480.77-0.80 suggests the fertility-to-population and pollution-generation loops are near-optimal. To improve further, I target: (1) finer tuning of industrial capital dynamics (icor1, alic1) to better match GDP growth 1971\u20132000, since io-to-GDP proxy may require slightly lower capital intensity; (2) increasing pptd1 marginally to slow CO2 response and better match the inertia of atmospheric mixing; (3) small adjustments to nruf1 to test whether resource drag is slightly overestimated.",
+   "best_so_far": 7.590526267655844
+  },
+  {
+   "round": 15,
+   "reasoning": "The best configurations cluster around len\u224830, dcfsn\u22483.84, ppgf1\u22480.76-0.78, suggesting the population fertility loop and pollution generation are well-calibrated. The remaining error likely stems from industrial output dynamics (icor1, alic1, fioac1) not fully capturing GDP growth trajectory, and pollution transmission delay (pptd1) being slightly too aggressive. We propose: (1) increasing fioac1 toward 0.46 to boost consumption/output ratio matching, (2) testing lower pptd1 (18-19yr) to reduce pollution stock overshoot, and (3) refining icor1 downward (3.08-3.10) to accelerate capital efficiency.",
+   "best_so_far": 7.590526267655844
+  }
+ ],
+ "history": [
+  {
+   "params": {
+    "len": 28,
+    "dcfsn": 4.0,
+    "mtfn": 12,
+    "icor1": 3.0,
+    "alic1": 14,
+    "fioac1": 0.43,
+    "ppgf1": 1.0,
+    "pptd1": 20,
+    "nruf1": 1.0
+   },
+   "train": 13.526952856082012,
+   "round": 0,
+   "note": "default"
+  },
+  {
+   "params": {
+    "len": 32.0,
+    "dcfsn": 3.2,
+    "mtfn": 12.0,
+    "icor1": 2.5,
+    "alic1": 12.0,
+    "fioac1": 0.43,
+    "ppgf1": 1.4,
+    "pptd1": 15.0,
+    "nruf1": 1.0
+   },
+   "train": 31.07051604495925,
+   "round": 1
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.5,
+    "mtfn": 11.0,
+    "icor1": 2.7,
+    "alic1": 13.0,
+    "fioac1": 0.45,
+    "ppgf1": 1.2,
+    "pptd1": 18.0,
+    "nruf1": 1.1
+   },
+   "train": 18.609805585815096,
+   "round": 1
+  },
+  {
+   "params": {
+    "len": 34.0,
+    "dcfsn": 2.8,
+    "mtfn": 10.0,
+    "icor1": 2.3,
+    "alic1": 11.0,
+    "fioac1": 0.4,
+    "ppgf1": 1.6,
+    "pptd1": 12.0,
+    "nruf1": 0.9
+   },
+   "train": 48.5785846604291,
+   "round": 1
+  },
+  {
+   "params": {
+    "len": 27.0,
+    "dcfsn": 3.85,
+    "mtfn": 11.5,
+    "icor1": 2.9,
+    "alic1": 13.5,
+    "fioac1": 0.44,
+    "ppgf1": 1.05,
+    "pptd1": 19.0,
+    "nruf1": 0.95
+   },
+   "train": 15.46239675353801,
+   "round": 2
+  },
+  {
+   "params": {
+    "len": 26.5,
+    "dcfsn": 3.75,
+    "mtfn": 11.0,
+    "icor1": 2.85,
+    "alic1": 13.0,
+    "fioac1": 0.42,
+    "ppgf1": 1.15,
+    "pptd1": 17.5,
+    "nruf1": 0.98
+   },
+   "train": 21.469261523491397,
+   "round": 2
+  },
+  {
+   "params": {
+    "len": 28.5,
+    "dcfsn": 3.95,
+    "mtfn": 12.5,
+    "icor1": 3.05,
+    "alic1": 14.5,
+    "fioac1": 0.44,
+    "ppgf1": 0.95,
+    "pptd1": 21.0,
+    "nruf1": 1.02
+   },
+   "train": 10.172883280526888,
+   "round": 2
+  },
+  {
+   "params": {
+    "len": 29.0,
+    "dcfsn": 3.88,
+    "mtfn": 12.3,
+    "icor1": 3.08,
+    "alic1": 14.3,
+    "fioac1": 0.45,
+    "ppgf1": 0.88,
+    "pptd1": 23.0,
+    "nruf1": 1.01
+   },
+   "train": 7.810984512540149,
+   "round": 3
+  },
+  {
+   "params": {
+    "len": 28.2,
+    "dcfsn": 3.92,
+    "mtfn": 12.4,
+    "icor1": 3.02,
+    "alic1": 14.6,
+    "fioac1": 0.46,
+    "ppgf1": 0.92,
+    "pptd1": 22.5,
+    "nruf1": 0.99
+   },
+   "train": 8.147924513148533,
+   "round": 3
+  },
+  {
+   "params": {
+    "len": 27.8,
+    "dcfsn": 4.02,
+    "mtfn": 12.1,
+    "icor1": 3.06,
+    "alic1": 14.2,
+    "fioac1": 0.44,
+    "ppgf1": 0.9,
+    "pptd1": 21.5,
+    "nruf1": 1.03
+   },
+   "train": 9.250717873320339,
+   "round": 3
+  },
+  {
+   "params": {
+    "len": 29.5,
+    "dcfsn": 3.85,
+    "mtfn": 12.4,
+    "icor1": 3.09,
+    "alic1": 14.4,
+    "fioac1": 0.46,
+    "ppgf1": 0.86,
+    "pptd1": 21.5,
+    "nruf1": 1.0
+   },
+   "train": 7.759475065915882,
+   "round": 4
+  },
+  {
+   "params": {
+    "len": 29.2,
+    "dcfsn": 3.9,
+    "mtfn": 12.2,
+    "icor1": 3.07,
+    "alic1": 14.3,
+    "fioac1": 0.45,
+    "ppgf1": 0.87,
+    "pptd1": 22.0,
+    "nruf1": 1.01
+   },
+   "train": 7.783245677135311,
+   "round": 4
+  },
+  {
+   "params": {
+    "len": 28.8,
+    "dcfsn": 3.87,
+    "mtfn": 12.3,
+    "icor1": 3.06,
+    "alic1": 14.2,
+    "fioac1": 0.44,
+    "ppgf1": 0.89,
+    "pptd1": 23.5,
+    "nruf1": 1.0
+   },
+   "train": 9.022915896935773,
+   "round": 4
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.82,
+    "mtfn": 12.5,
+    "icor1": 3.15,
+    "alic1": 14.5,
+    "fioac1": 0.44,
+    "ppgf1": 0.84,
+    "pptd1": 22.0,
+    "nruf1": 1.0
+   },
+   "train": 7.817864017266657,
+   "round": 5
+  },
+  {
+   "params": {
+    "len": 29.3,
+    "dcfsn": 3.83,
+    "mtfn": 12.3,
+    "icor1": 3.11,
+    "alic1": 14.4,
+    "fioac1": 0.45,
+    "ppgf1": 0.85,
+    "pptd1": 21.8,
+    "nruf1": 0.99
+   },
+   "train": 7.753852255577431,
+   "round": 5
+  },
+  {
+   "params": {
+    "len": 29.8,
+    "dcfsn": 3.87,
+    "mtfn": 12.4,
+    "icor1": 3.12,
+    "alic1": 14.3,
+    "fioac1": 0.46,
+    "ppgf1": 0.83,
+    "pptd1": 23.5,
+    "nruf1": 1.01
+   },
+   "train": 7.949018763021698,
+   "round": 5
+  },
+  {
+   "params": {
+    "len": 29.6,
+    "dcfsn": 3.81,
+    "mtfn": 12.2,
+    "icor1": 3.13,
+    "alic1": 14.5,
+    "fioac1": 0.46,
+    "ppgf1": 0.82,
+    "pptd1": 20.5,
+    "nruf1": 0.98
+   },
+   "train": 7.848093740571791,
+   "round": 6
+  },
+  {
+   "params": {
+    "len": 29.4,
+    "dcfsn": 3.84,
+    "mtfn": 12.4,
+    "icor1": 3.1,
+    "alic1": 14.4,
+    "fioac1": 0.47,
+    "ppgf1": 0.8,
+    "pptd1": 21.0,
+    "nruf1": 1.0
+   },
+   "train": 8.555902806128335,
+   "round": 6
+  },
+  {
+   "params": {
+    "len": 29.7,
+    "dcfsn": 3.82,
+    "mtfn": 12.1,
+    "icor1": 3.14,
+    "alic1": 14.3,
+    "fioac1": 0.45,
+    "ppgf1": 0.83,
+    "pptd1": 20.8,
+    "nruf1": 0.97
+   },
+   "train": 7.69586282730075,
+   "round": 6
+  },
+  {
+   "params": {
+    "len": 29.9,
+    "dcfsn": 3.79,
+    "mtfn": 12.0,
+    "icor1": 3.11,
+    "alic1": 14.4,
+    "fioac1": 0.46,
+    "ppgf1": 0.81,
+    "pptd1": 20.2,
+    "nruf1": 0.97
+   },
+   "train": 7.838444650932783,
+   "round": 7
+  },
+  {
+   "params": {
+    "len": 29.5,
+    "dcfsn": 3.8,
+    "mtfn": 12.2,
+    "icor1": 3.12,
+    "alic1": 14.3,
+    "fioac1": 0.44,
+    "ppgf1": 0.82,
+    "pptd1": 20.5,
+    "nruf1": 0.96
+   },
+   "train": 8.17524166130101,
+   "round": 7
+  },
+  {
+   "params": {
+    "len": 30.1,
+    "dcfsn": 3.81,
+    "mtfn": 12.0,
+    "icor1": 3.13,
+    "alic1": 14.5,
+    "fioac1": 0.45,
+    "ppgf1": 0.8,
+    "pptd1": 19.8,
+    "nruf1": 0.98
+   },
+   "train": 7.655833459898505,
+   "round": 7
+  },
+  {
+   "params": {
+    "len": 30.3,
+    "dcfsn": 3.79,
+    "mtfn": 11.9,
+    "icor1": 3.14,
+    "alic1": 14.6,
+    "fioac1": 0.44,
+    "ppgf1": 0.82,
+    "pptd1": 19.5,
+    "nruf1": 0.98
+   },
+   "train": 8.17298479180838,
+   "round": 8
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.83,
+    "mtfn": 12.1,
+    "icor1": 3.12,
+    "alic1": 14.4,
+    "fioac1": 0.45,
+    "ppgf1": 0.79,
+    "pptd1": 19.2,
+    "nruf1": 0.99
+   },
+   "train": 7.624238730989284,
+   "round": 8
+  },
+  {
+   "params": {
+    "len": 29.9,
+    "dcfsn": 3.8,
+    "mtfn": 12.0,
+    "icor1": 3.13,
+    "alic1": 14.5,
+    "fioac1": 0.46,
+    "ppgf1": 0.81,
+    "pptd1": 20.0,
+    "nruf1": 0.97
+   },
+   "train": 7.846830815411926,
+   "round": 8
+  },
+  {
+   "params": {
+    "len": 30.2,
+    "dcfsn": 3.82,
+    "mtfn": 12.0,
+    "icor1": 3.05,
+    "alic1": 14.4,
+    "fioac1": 0.47,
+    "ppgf1": 0.78,
+    "pptd1": 19.0,
+    "nruf1": 0.99
+   },
+   "train": 7.948564838458014,
+   "round": 9
+  },
+  {
+   "params": {
+    "len": 29.5,
+    "dcfsn": 3.84,
+    "mtfn": 12.1,
+    "icor1": 3.1,
+    "alic1": 14.3,
+    "fioac1": 0.45,
+    "ppgf1": 0.77,
+    "pptd1": 18.5,
+    "nruf1": 1.0
+   },
+   "train": 7.667135575121907,
+   "round": 9
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.83,
+    "mtfn": 12.0,
+    "icor1": 3.08,
+    "alic1": 14.5,
+    "fioac1": 0.46,
+    "ppgf1": 0.79,
+    "pptd1": 19.5,
+    "nruf1": 0.98
+   },
+   "train": 7.673279749969599,
+   "round": 9
+  },
+  {
+   "params": {
+    "len": 29.2,
+    "dcfsn": 3.85,
+    "mtfn": 12.0,
+    "icor1": 3.05,
+    "alic1": 14.4,
+    "fioac1": 0.44,
+    "ppgf1": 0.76,
+    "pptd1": 18.0,
+    "nruf1": 0.99
+   },
+   "train": 9.989986039813074,
+   "round": 10
+  },
+  {
+   "params": {
+    "len": 30.2,
+    "dcfsn": 3.82,
+    "mtfn": 12.1,
+    "icor1": 3.14,
+    "alic1": 14.3,
+    "fioac1": 0.46,
+    "ppgf1": 0.82,
+    "pptd1": 17.5,
+    "nruf1": 1.01
+   },
+   "train": 8.10668864882549,
+   "round": 10
+  },
+  {
+   "params": {
+    "len": 29.8,
+    "dcfsn": 3.84,
+    "mtfn": 12.0,
+    "icor1": 3.11,
+    "alic1": 14.5,
+    "fioac1": 0.45,
+    "ppgf1": 0.78,
+    "pptd1": 19.0,
+    "nruf1": 0.98
+   },
+   "train": 7.672822698847909,
+   "round": 10
+  },
+  {
+   "params": {
+    "len": 30.1,
+    "dcfsn": 3.82,
+    "mtfn": 12.0,
+    "icor1": 3.11,
+    "alic1": 14.4,
+    "fioac1": 0.45,
+    "ppgf1": 0.79,
+    "pptd1": 19.1,
+    "nruf1": 0.99
+   },
+   "train": 7.649293491901379,
+   "round": 11
+  },
+  {
+   "params": {
+    "len": 29.9,
+    "dcfsn": 3.84,
+    "mtfn": 12.0,
+    "icor1": 3.12,
+    "alic1": 14.4,
+    "fioac1": 0.45,
+    "ppgf1": 0.78,
+    "pptd1": 19.0,
+    "nruf1": 1.0
+   },
+   "train": 7.617525114470136,
+   "round": 11
+  },
+  {
+   "params": {
+    "len": 30.2,
+    "dcfsn": 3.83,
+    "mtfn": 11.9,
+    "icor1": 3.11,
+    "alic1": 14.5,
+    "fioac1": 0.45,
+    "ppgf1": 0.8,
+    "pptd1": 19.3,
+    "nruf1": 0.98
+   },
+   "train": 7.658255921529204,
+   "round": 11
+  },
+  {
+   "params": {
+    "len": 30.1,
+    "dcfsn": 3.83,
+    "mtfn": 12.0,
+    "icor1": 3.05,
+    "alic1": 14.4,
+    "fioac1": 0.45,
+    "ppgf1": 0.76,
+    "pptd1": 18.2,
+    "nruf1": 1.0
+   },
+   "train": 7.9169638030569764,
+   "round": 12
+  },
+  {
+   "params": {
+    "len": 29.95,
+    "dcfsn": 3.835,
+    "mtfn": 12.05,
+    "icor1": 3.11,
+    "alic1": 14.4,
+    "fioac1": 0.448,
+    "ppgf1": 0.77,
+    "pptd1": 18.8,
+    "nruf1": 0.995
+   },
+   "train": 7.656647878230706,
+   "round": 12
+  },
+  {
+   "params": {
+    "len": 30.05,
+    "dcfsn": 3.825,
+    "mtfn": 11.95,
+    "icor1": 3.09,
+    "alic1": 14.45,
+    "fioac1": 0.44,
+    "ppgf1": 0.75,
+    "pptd1": 18.5,
+    "nruf1": 1.01
+   },
+   "train": 8.580264436187022,
+   "round": 12
+  },
+  {
+   "params": {
+    "len": 29.95,
+    "dcfsn": 3.84,
+    "mtfn": 12.0,
+    "icor1": 3.15,
+    "alic1": 14.4,
+    "fioac1": 0.448,
+    "ppgf1": 0.76,
+    "pptd1": 19.5,
+    "nruf1": 0.995
+   },
+   "train": 7.590526267655844,
+   "round": 13
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.835,
+    "mtfn": 11.95,
+    "icor1": 3.11,
+    "alic1": 14.45,
+    "fioac1": 0.452,
+    "ppgf1": 0.77,
+    "pptd1": 20.2,
+    "nruf1": 1.0
+   },
+   "train": 7.620175901018162,
+   "round": 13
+  },
+  {
+   "params": {
+    "len": 29.9,
+    "dcfsn": 3.845,
+    "mtfn": 12.05,
+    "icor1": 3.09,
+    "alic1": 14.35,
+    "fioac1": 0.446,
+    "ppgf1": 0.75,
+    "pptd1": 18.5,
+    "nruf1": 0.99
+   },
+   "train": 7.7824976860635955,
+   "round": 13
+  },
+  {
+   "params": {
+    "len": 30.05,
+    "dcfsn": 3.84,
+    "mtfn": 12.0,
+    "icor1": 3.08,
+    "alic1": 14.6,
+    "fioac1": 0.455,
+    "ppgf1": 0.75,
+    "pptd1": 20.5,
+    "nruf1": 1.005
+   },
+   "train": 7.6280154382924055,
+   "round": 14
+  },
+  {
+   "params": {
+    "len": 29.92,
+    "dcfsn": 3.845,
+    "mtfn": 11.98,
+    "icor1": 3.17,
+    "alic1": 14.35,
+    "fioac1": 0.446,
+    "ppgf1": 0.76,
+    "pptd1": 19.8,
+    "nruf1": 0.985
+   },
+   "train": 7.591928655962683,
+   "round": 14
+  },
+  {
+   "params": {
+    "len": 30.0,
+    "dcfsn": 3.838,
+    "mtfn": 12.02,
+    "icor1": 3.11,
+    "alic1": 14.42,
+    "fioac1": 0.451,
+    "ppgf1": 0.77,
+    "pptd1": 21.0,
+    "nruf1": 0.99
+   },
+   "train": 7.615087920851487,
+   "round": 14
+  },
+  {
+   "params": {
+    "len": 29.98,
+    "dcfsn": 3.842,
+    "mtfn": 12.01,
+    "icor1": 3.09,
+    "alic1": 14.38,
+    "fioac1": 0.46,
+    "ppgf1": 0.76,
+    "pptd1": 18.9,
+    "nruf1": 0.995
+   },
+   "train": 7.712134785027859,
+   "round": 15
+  },
+  {
+   "params": {
+    "len": 30.02,
+    "dcfsn": 3.838,
+    "mtfn": 11.99,
+    "icor1": 3.08,
+    "alic1": 14.42,
+    "fioac1": 0.457,
+    "ppgf1": 0.75,
+    "pptd1": 18.5,
+    "nruf1": 1.0
+   },
+   "train": 7.6157068511846076,
+   "round": 15
+  },
+  {
+   "params": {
+    "len": 29.93,
+    "dcfsn": 3.845,
+    "mtfn": 12.03,
+    "icor1": 3.11,
+    "alic1": 14.36,
+    "fioac1": 0.462,
+    "ppgf1": 0.77,
+    "pptd1": 19.2,
+    "nruf1": 0.985
+   },
+   "train": 7.8809248292039555,
+   "round": 15
+  }
+ ]
+}
