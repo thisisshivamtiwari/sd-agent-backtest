@@ -70,6 +70,10 @@ What I take from this:
 
 ## Limitations
 
+- **Correction, 17 December 2026.** The Claude calls on this page went through a Claude Code account that adds its own
+  standing instructions to every request, on top of the prompt shown here. They ask for caution and for checking
+  things. This page did not say so before. It affects only the LLM-agent arm, which may have proposed more careful
+  parameter changes than the model would by default. The default and Optuna arms are not affected.
 - One run per calibrator, one seed, 3 indexed series. No uncertainty intervals.
 - Proxy series, as above. A serious version would compare against variables World3 actually
   models, as in the published World3 data comparisons.
