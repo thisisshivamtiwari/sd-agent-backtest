@@ -62,6 +62,7 @@ What I take from this:
    worse. Its reasoning log (`results/agent.json`) shows it mostly adjusted the pollution loop
    (generation factor 0.76, transmission delay 19.5 years) and the capital loop, and left the
    resource loop near default. One run with no repeats, so this may be luck as much as skill.
+   *Follow-up, 24 December 2026: with repeats, it was on the lucky side; see below.*
 3. **A trend line beat every World3 variant**, mainly because none of them tracks the CO2 proxy:
    9.2% test MAPE against about 25%. For "predict past outcomes" validation this is the baseline
    any model needs to beat, and in this setup World3 does not.
@@ -120,6 +121,65 @@ a better fit predict better held-out error?).
 Any of these will be reported as it is. With 5 agent runs, only large differences can show up as
 significant; I'll say so rather than read much into p-values.
 
+### Results (24 December 2026)
+
+Numbers from `results/v2/seeds_summary.json` and `seeds_runs.csv` (one row per run). Optuna seed 0
+reproduces the 13 Dec numbers (28.0% at 45 evaluations, 25.8% at 300). The 5 new agent runs cost
+USD 0.37 in total, all 15 rounds completed in each.
+
+**First, this changes one reading from 13 December.** I wrote that the agent matched Optuna-300 with
+45 evaluations. Across repeats it doesn't quite: none of the 5 new agent runs got below the 13 Dec run's
+25.5%, their median is 2.1 points worse than Optuna-300's, and plain random search with the same 45
+evaluations did at least as well as the agent. The 13 Dec run was on the lucky side.
+
+Test-window (2011–2023) mean MAPE across runs:
+
+| method | runs | median | min–max | mean (95% interval) | calibration MAPE, median | population | GDP | excess CO2 |
+|---|---|---|---|---|---|---|---|---|
+| Optuna, 45 evaluations | 10 | 25.8% | 21.0–35.8 | 26.3 (23.5–29.3) | 7.7% | 6.1% | 20.9% | 52.0% |
+| Optuna, 300 evaluations | 10 | 25.6% | 20.7–30.2 | 25.3 (23.6–27.0) | 6.7% | 7.0% | 20.7% | 47.4% |
+| Random search, 45 evaluations | 10 | 24.6% | 17.8–37.0 | 25.1 (21.8–28.8) | 7.4% | 8.4% | 24.7% | 34.8% |
+| LLM agent, 45 evaluations (new runs) | 5 | 27.7% | 27.3–30.8 | 28.3 (27.4–29.7) | 8.3% | 16.7% | 31.7% | 31.8% |
+| LLM agent, 13 Dec run | 1 | 25.5% | – | – | 7.6% | 10.3% | 23.6% | 42.7% |
+| Log random walk with drift (no World3) | – | 9.2% | – | – | – | 9.8% | 14.2% | 3.7% |
+
+(The last three columns are medians of each series' test MAPE.)
+
+![repeated runs](results/v2/seeds.png)
+
+Agent (new runs) against the others, test MAPE: +1.9 points vs Optuna-45 (Mann–Whitney p = 0.59),
++2.1 vs Optuna-300 (p = 0.03), +3.1 vs random-45 (p = 0.13).
+
+Against the failure lines fixed before running:
+
+1. **The 13 Dec agent result was luck: not failed on the line I set, but close.** The new runs' median is
+   2.1 points worse than Optuna-300, inside the 3-point line. But all 5 are worse than the 13 Dec run,
+   and the gap to Optuna-300 is consistent (p = 0.03).
+2. **The agent adds nothing over random search: failed.** Random search with the same budget has a lower
+   median test error (24.6% vs 27.7%) and also a better calibration fit (7.4% vs 8.3%). The agent is the
+   worst of the four at the task it was given, fitting 1971–2000.
+3. **Fitting doesn't transfer: not failed, but only just.** Across the 35 calibrated runs, Spearman between
+   calibration and test error is 0.25 (p = 0.14): a better fit barely predicts a better held-out score.
+   Optuna-300 fits better than Optuna-45 (6.7% vs 7.7%) and tests the same (25.6% vs 25.8%).
+4. **World3 still loses to the trend line: failed.** The best of all 35 runs scores 17.8%, against 9.2%.
+
+What I take from it:
+
+- **The agent is consistent, not better.** Its 5 runs sit in a narrow band (27.3–30.8%), where Optuna and
+  random search spread from about 18% to 37%. It makes the same trade each time as on 13 Dec: it fits
+  the CO2 proxy better than Optuna does and population and GDP much worse. Consistency could be worth
+  something for a modeller, but on this test it doesn't buy accuracy.
+- **With nine constants and 45 evaluations, search strategy matters less than luck.** Seed-to-seed spread
+  (up to 19 points) is larger than any difference between methods.
+- **The real limit is the model and the proxies, not the calibrator.** No calibration of these nine
+  constants gets World3 near a trend line on these series, and a better fit doesn't reliably help.
+  For "predict past outcomes" validation, the comparison with a trend baseline is the one that matters.
+
+Limits of this follow-up: the same three proxy series and nine constants; 5 agent runs is few; the
+Claude calls went through the same account with its own standing instructions (correction note in
+Limitations), so the agent arm may differ from Haiku's default behaviour; the trend baseline is a single
+deterministic fit.
+
 ## Reproduce
 
 ```bash
@@ -129,6 +189,14 @@ cd scripts
 ../.venv/bin/python calibrate.py optuna 45 && ../.venv/bin/python calibrate.py optuna 300
 ../.venv/bin/python calibrate.py agent 15     # needs the Claude Code CLI
 ../.venv/bin/python report.py
+```
+
+Follow-up (24 Dec), from `scripts/` (about 40 minutes for the searches; the agent runs need the Claude Code CLI):
+
+```bash
+../.venv/bin/python seeds.py optuna && ../.venv/bin/python seeds.py random
+../.venv/bin/python seeds.py agent 5
+../.venv/bin/python seeds.py report   # results/v2/seeds_summary.json, seeds_table.csv, seeds_runs.csv, seeds.png
 ```
 
 `data/owid_world.csv` holds the observed series used here (OWID population, World Bank GDP,

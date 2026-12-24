@@ -1,0 +1,115 @@
+{
+ "summary": {
+  "optuna-45": {
+   "runs": 10,
+   "test_median": 25.8,
+   "test_min": 21.0,
+   "test_max": 35.82,
+   "test_mean": 26.32,
+   "test_mean_ci95": [
+    23.48,
+    29.32
+   ],
+   "train_median": 7.68,
+   "train_min": 6.32,
+   "train_max": 8.79,
+   "test_population_median": 6.13,
+   "test_gdp_median": 20.88,
+   "test_co2_excess_ppm_median": 52.0
+  },
+  "optuna-300": {
+   "runs": 10,
+   "test_median": 25.64,
+   "test_min": 20.69,
+   "test_max": 30.23,
+   "test_mean": 25.26,
+   "test_mean_ci95": [
+    23.55,
+    26.99
+   ],
+   "train_median": 6.72,
+   "train_min": 6.04,
+   "train_max": 8.47,
+   "test_population_median": 6.99,
+   "test_gdp_median": 20.73,
+   "test_co2_excess_ppm_median": 47.43
+  },
+  "random-45": {
+   "runs": 10,
+   "test_median": 24.61,
+   "test_min": 17.84,
+   "test_max": 37.02,
+   "test_mean": 25.09,
+   "test_mean_ci95": [
+    21.75,
+    28.8
+   ],
+   "train_median": 7.4,
+   "train_min": 6.67,
+   "train_max": 8.86,
+   "test_population_median": 8.35,
+   "test_gdp_median": 24.67,
+   "test_co2_excess_ppm_median": 34.83
+  },
+  "agent-45 (new runs)": {
+   "runs": 5,
+   "test_median": 27.73,
+   "test_min": 27.27,
+   "test_max": 30.8,
+   "test_mean": 28.34,
+   "test_mean_ci95": [
+    27.42,
+    29.66
+   ],
+   "train_median": 8.33,
+   "train_min": 7.9,
+   "train_max": 9.97,
+   "test_population_median": 16.67,
+   "test_gdp_median": 31.71,
+   "test_co2_excess_ppm_median": 31.82
+  },
+  "agent-45 (13 Dec run)": {
+   "runs": 1,
+   "test_median": 25.51,
+   "test_min": 25.51,
+   "test_max": 25.51,
+   "test_mean": 25.51,
+   "test_mean_ci95": null,
+   "train_median": 7.59,
+   "train_min": 7.59,
+   "train_max": 7.59,
+   "test_population_median": 10.28,
+   "test_gdp_median": 23.57,
+   "test_co2_excess_ppm_median": 42.68
+  }
+ },
+ "comparisons": {
+  "agent_new_vs_optuna-45": {
+   "median_diff": 1.93,
+   "mannwhitney_p": 0.5941
+  },
+  "agent_new_vs_optuna-300": {
+   "median_diff": 2.09,
+   "mannwhitney_p": 0.028
+  },
+  "agent_new_vs_random-45": {
+   "median_diff": 3.11,
+   "mannwhitney_p": 0.1292
+  }
+ },
+ "spearman_train_vs_test": {
+  "rho": 0.252,
+  "p": 0.1442,
+  "runs": 35
+ },
+ "seed0_reproduces_13dec": {
+  "optuna45_test": 28.02,
+  "optuna300_test": 25.75
+ },
+ "failure_lines": {
+  "1_agent_result_was_luck": false,
+  "2_agent_no_better_than_random": true,
+  "3_fit_doesnt_transfer": false,
+  "4_world3_loses_to_trend": true
+ }
+}

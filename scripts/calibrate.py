@@ -80,7 +80,7 @@ def clip(c):
     return out
 
 
-def do_agent(rounds):
+def do_agent(rounds, out=None):
     hist = [dict(params={k: v[0] for k, v in PARAMS.items()}, train=train_err({}), round=0, note="default")]
     log, cost = [], 0.0
     ptxt = "\n".join(f"- {k}: {d}, [{lo}, {hi}], {MEANING[k]}" for k, (d, lo, hi) in PARAMS.items())
@@ -99,7 +99,7 @@ def do_agent(rounds):
     best = min(hist, key=lambda h: h["train"])
     s, _ = score(best["params"], OBS)
     json.dump(dict(method="agent_haiku", evaluations=len(hist) - 1, calls=rounds, cost_usd=round(cost, 4),
-                   params=best["params"], scores=s, log=log, history=hist), open(RES / "agent.json", "w"), indent=1)
+                   params=best["params"], scores=s, log=log, history=hist), open(out or RES / "agent.json", "w"), indent=1)
     print(s)
 
 
