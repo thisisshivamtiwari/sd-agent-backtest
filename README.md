@@ -80,6 +80,46 @@ What I take from this:
 - Nine constants out of many. The agent and Optuna could only move what I exposed.
 - The agent's cost is the API-equivalent cost reported by the Claude Code CLI.
 
+## Follow-up, 24 December 2026
+
+The results above are unchanged. This section closes the gap named in Limitations: one run per
+calibrator, one seed, no uncertainty.
+
+### Plan (written 24 Dec, before running)
+
+**Question.** Does the 13 Dec reading hold once each calibrator is run several times: did the LLM
+agent really match Optuna-300 with 45 evaluations, or was that one lucky run? And is the agent any
+better than plain random search with the same budget?
+
+**Runs** (`scripts/seeds.py`, same model, data, windows, nine constants and error as above):
+- **Optuna (TPE)**, seeds 0 to 9, 300 evaluations each, default constants as the first trial. The
+  Optuna-45 result for a seed is the best of that study's first 45 trials (TPE with a fixed seed
+  makes the same first 45 trials either way). Seed 0 must reproduce the 13 Dec numbers.
+- **Random search**, seeds 0 to 9, 45 evaluations each (defaults first, then uniform within the
+  ranges). New arm: the fair "no intelligence" baseline at the agent's budget.
+- **LLM agent**, 5 new runs of the same 15-round, 45-evaluation loop with the same prompt. Claude
+  calls can't be seeded, so these are plain repeats. About 75 Haiku calls, roughly USD 0.60. The
+  13 Dec run is kept as run 0 and reported separately from the 5 new ones.
+- The trend baseline has no randomness, so it stays at one number (9.2%).
+
+**Measures.** For each method: test-window (2011–2023) mean MAPE across runs as median, min–max and
+a bootstrap 95% interval for the mean over runs; the same for the calibration window. Agent vs
+Optuna-45, Optuna-300 and random-45 on test MAPE: difference in medians and a Mann–Whitney test.
+And across every calibrated run, the Spearman correlation between calibration and test MAPE (does
+a better fit predict better held-out error?).
+
+**What counts as a failure**, fixed now:
+1. The 13 Dec agent result was luck: the median test MAPE of the 5 new agent runs is more than 3
+   points worse than the median of the 10 Optuna-300 runs.
+2. The agent adds nothing over random search: the median test MAPE of the 5 new agent runs is not
+   lower than the median of the 10 random-45 runs.
+3. Fitting doesn't transfer: across all calibrated runs, Spearman between calibration and test MAPE
+   is 0 or below.
+4. World3 still loses to the trend line: every calibrated run has test MAPE above 9.2%.
+
+Any of these will be reported as it is. With 5 agent runs, only large differences can show up as
+significant; I'll say so rather than read much into p-values.
+
 ## Reproduce
 
 ```bash
