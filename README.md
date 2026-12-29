@@ -10,6 +10,8 @@ dynamics approach to modelling complex systems related to sustainability"*. The 
 to validate an AI-assisted system-dynamics model by checking whether it predicts past outcomes,
 and that is the test I run here, at a very small scale.
 
+> **Follow-up at a glance (24 Dec), and a correction.** With 10 seeds per optimiser and 5 new agent runs, the agent's 25.5% below was a lucky run: new runs reached 27.7% (median), and plain random search with the same 45 evaluations did as well or better (24.6%). Calibration fit barely predicted test error, and the trend line still wins at 9.2%. The 13 Dec numbers below are kept. See [Follow-up](#follow-up-24-december-2026).
+
 ## Setup
 
 - **Model.** pyworld3 (a Python implementation of World3), dt = 0.5 years, run from 1900 (`scripts/w3.py`).
