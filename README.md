@@ -182,6 +182,38 @@ Claude calls went through the same account with its own standing instructions (c
 Limitations), so the agent arm may differ from Haiku's default behaviour; the trend baseline is a single
 deterministic fit.
 
+## Follow-up 2, 31 December 2026: does the reading date matter?
+
+Nothing above is changed by this section.
+
+### Plan (written 31 Dec, before running)
+
+**Why.** In another pilot I found a timing bug in my own code: the clock was read wrongly, and
+it changed a headline number. So I checked this one for the same kind of problem. There is one
+timing choice here that I never tested. World3 gives a value every half year, and `w3.py`
+takes the value at the start of each year (1 January). The observed series are not
+start-of-year values. OWID population is a mid-year estimate, World Bank GDP is a whole-year
+total, and NOAA CO2 is an annual mean. So the closer match is World3 at mid-year (t + 0.5),
+indexed to mid-1970.
+
+**What I run** (`scripts/timing.py`). I re-score every parameter set already saved, with no
+new calibration: the standard run, the 13 Dec Optuna-45, Optuna-300 and agent runs, the 10
+Optuna seeds at 45 and 300 evaluations, the 10 random-search seeds and the 5 new agent runs.
+Each one gets calibration and test MAPE under both readings, start-of-year (as before) and
+mid-year. The trend baseline uses only observed data, so it doesn't change. No model calls
+are made.
+
+**What counts as a failure**, fixed now:
+1. The median test MAPE of any method moves by more than 1.0 point.
+2. Any of the four 24 Dec verdicts (agent luck, agent vs random, fit transfer, World3 vs
+   trend) flips.
+3. Any number in the 13 Dec table moves by more than 1.0 point.
+
+If any of these happens, the earlier numbers depend on the reading date, and I'll add a
+correction note at the top. One limit is already known: the parameters were picked under the
+old reading. This run shows whether the scores are sensitive to the date. It doesn't show
+what a calibrator would pick under the new reading.
+
 ## Reproduce
 
 ```bash
