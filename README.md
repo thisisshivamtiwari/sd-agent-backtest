@@ -12,6 +12,8 @@ and that is the test I run here, at a very small scale.
 
 > **Follow-up at a glance (24 Dec), and a correction.** With 10 seeds per optimiser and 5 new agent runs, the agent's 25.5% below was a lucky run: new runs reached 27.7% (median), and plain random search with the same 45 evaluations did as well or better (24.6%). Calibration fit barely predicted test error, and the trend line still wins at 9.2%. The 13 Dec numbers below are kept. See [Follow-up](#follow-up-24-december-2026).
 
+> **Follow-up 2 (31 Dec): timing check.** World3 was read at 1 January, while the observed series are mid-year or annual averages. Re-scoring every saved run at mid-year changes the calibrated test errors by 0.3 points or less, and none of the 24 Dec conclusions change. The uncalibrated standard run's GDP error moves by 1.7 points (29.1% to 30.8%), crossing one of my pre-set lines. See [Follow-up 2](#follow-up-2-31-december-2026-does-the-reading-date-matter).
+
 ## Setup
 
 - **Model.** pyworld3 (a Python implementation of World3), dt = 0.5 years, run from 1900 (`scripts/w3.py`).
@@ -214,6 +216,44 @@ correction note at the top. One limit is already known: the parameters were pick
 old reading. This run shows whether the scores are sensitive to the date. It doesn't show
 what a calibrator would pick under the new reading.
 
+### Results (31 December 2026)
+
+Re-scoring all 39 saved parameter sets took 17 seconds (`results/v3/timing_runs.csv`,
+`timing_summary.json`). First, a check: the 1 January reading reproduces the saved
+24 Dec numbers exactly (largest difference 0.000). The model's time grid is also the one
+`w3.py` assumes.
+
+**Failure line 3 was crossed, in one place.** For the uncalibrated *standard run*, GDP test
+MAPE goes from 29.1% to 30.8% (+1.7 points), and its mean test MAPE from 64.8% to 65.6%. The
+standard run grows faster than the data, so reading it half a year later makes the gap a bit
+bigger. In the 13 Dec table, no calibrated number moves by more than 0.32 points.
+
+Median test MAPE, start-of-year vs mid-year reading:
+
+| method | 1 January (as reported) | mid-year | change |
+|---|---|---|---|
+| World3 standard run | 64.82 | 65.60 | +0.78 |
+| 13 Dec Optuna-45 | 28.02 | 28.16 | +0.14 |
+| 13 Dec Optuna-300 | 25.75 | 25.82 | +0.07 |
+| 13 Dec agent | 25.51 | 25.72 | +0.21 |
+| Optuna-45, 10 seeds | 25.80 | 25.93 | +0.13 |
+| Optuna-300, 10 seeds | 25.64 | 25.73 | +0.09 |
+| random-45, 10 seeds | 24.61 | 24.77 | +0.16 |
+| agent-45, 5 new runs | 27.73 | 27.94 | +0.21 |
+
+- Failure line 1 (median moves by more than 1 point): not crossed. The largest change among
+  the calibrators is +0.21.
+- Failure line 2 (a 24 Dec verdict flips): not crossed. All four verdicts are the same under
+  both readings. Spearman between calibration and test MAPE goes from 0.25 to 0.26.
+- Failure line 3 (a 13 Dec number moves by more than 1 point): crossed, but only for the
+  standard run's GDP column, as described above.
+
+**What this means.** The reading date doesn't explain any result in this repo. Every change
+makes the errors slightly larger, because World3 runs ahead of the data. Mid-year is the more
+correct reading, but the earlier conclusions stand, and I've left the earlier numbers as they
+were. If I recalibrated under the mid-year reading, the calibrators might pick slightly
+different values. I didn't do that here.
+
 ## Reproduce
 
 ```bash
@@ -235,6 +275,12 @@ Follow-up (24 Dec), from `scripts/` (about 40 minutes for the searches; the agen
 
 `data/owid_world.csv` holds the observed series used here (OWID population, World Bank GDP,
 NOAA Mauna Loa CO2).
+
+Follow-up 2 (31 Dec), from `scripts/` (under a minute, no model calls; also needs `scipy`):
+
+```bash
+../.venv/bin/python timing.py   # results/v3/timing_runs.csv, timing_summary.json
+```
 
 ## Licence
 
